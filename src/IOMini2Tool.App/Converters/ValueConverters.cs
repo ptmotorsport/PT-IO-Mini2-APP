@@ -82,6 +82,6 @@ public class BoolToActiveLevelConverter : IValueConverter
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        return value is string s && s == "High";
+        return value switch { "High" => true, "Low" => false, _ => Binding.DoNothing };
     }
 }

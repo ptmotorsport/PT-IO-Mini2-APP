@@ -233,7 +233,8 @@ public sealed class DeviceCommunicationService : IDisposable
         
         if (response == null || response["type"]?.GetValue<string>() != "config")
             throw new InvalidOperationException("Did not receive config");
-        
+
+        var keypad = response["keypad"];
         return new DeviceConfig
         {
             CanSpeed = response["canSpeed"]?.GetValue<int>() ?? 0,
@@ -242,6 +243,17 @@ public sealed class DeviceCommunicationService : IDisposable
             TxRate = response["txRate"]?.GetValue<int>() ?? 0,
             RxTimeout = response["rxTimeout"]?.GetValue<int>() ?? 0,
             CanMode = response["canMode"]?.GetValue<int>() ?? 0,
+            Keypad = keypad is null ? null : new KeypadConfig(
+                keypad["style"]?.GetValue<int>() ?? throw new JsonException("Missing keypad style"),
+                keypad["routes"]?.Deserialize<int[]>(JsonOptions) ?? throw new JsonException("Missing keypad routes"))
+            {
+                Lighting = keypad["lighting"]?.GetValue<int>(),
+                TriggerHighMask = keypad["triggerHighMask"]?.GetValue<int>(),
+                HaltechProfile = keypad["haltechProfile"]?.GetValue<int>(),
+                BlinkNodeId = keypad["blinkNodeId"]?.GetValue<int>(),
+                BlinkBrightness = keypad["blinkBrightness"]?.GetValue<int>(),
+                BlinkStartupBrightness = keypad["blinkStartupBrightness"]?.GetValue<int>()
+            },
             SafeMask = response["safeMask"]?.GetValue<byte>() ?? 0,
             ActiveMask = response["activeMask"]?.GetValue<byte>() ?? 0,
             InputPullupMask = response["inputPullupMask"]?.GetValue<byte>() ?? 0,
@@ -251,7 +263,9 @@ public sealed class DeviceCommunicationService : IDisposable
             SafeOverrideMask = response["safeOverrideMask"]?.GetValue<byte>() ?? 0,
             ActiveOverrideMask = response["activeOverrideMask"]?.GetValue<byte>() ?? 0,
             DiDebounceMs = response["diDebounceMs"]?.GetValue<int>() ?? 0,
-            OutFreq = response["outFreq"]?.Deserialize<int[]>(JsonOptions) ?? new int[8]
+            OutFreq = response["outFreq"]?.Deserialize<int[]>(JsonOptions) ?? new int[8],
+            OutFreqFallbackMask = response["outFreqFallbackMask"]?.GetValue<byte>() ?? 0,
+            OutDuty = response["outDuty"]?.Deserialize<double[]>(JsonOptions) ?? new double[8]
         };
     }
 
@@ -274,15 +288,15 @@ public sealed class DeviceCommunicationService : IDisposable
     }
 
     /// <summary>
-    /// Set output frequency (paired channels share frequency)
+    /// Set output frequency (paired channels share frequency on Mini2 only)
     /// </summary>
     public async Task SetOutputFreqAsync(int channel, int freq, CancellationToken cancellationToken = default)
     {
         if (channel < 1 || channel > 8)
             throw new ArgumentException("Channel must be 1-8", nameof(channel));
         
-        if (freq <= 0)
-            throw new ArgumentException("Frequency must be > 0", nameof(freq));
+        if (freq is < 1 or > 20_000)
+            throw new ArgumentException("Enter 1 to 20,000 whole Hz. Use duty for on/off.", nameof(freq));
         
         var cmd = $"{{\"cmd\":\"setOutputFreq\",\"ch\":{channel},\"freq\":{freq}}}";
         var response = await SendCommandAsync(cmd, 2000, cancellationToken);
@@ -386,6 +400,32 @@ public sealed class DeviceCommunicationService : IDisposable
         
         if (response?["status"]?.GetValue<string>() != "ok")
             throw new InvalidOperationException($"Failed to set CAN config: {response?["msg"]?.GetValue<string>()}");
+    }
+
+    public async Task SetKeypadConfigAsync(KeypadConfig config, CancellationToken cancellationToken = default)
+    {
+        var cmd = new JsonObject
+        {
+            ["cmd"] = "setKeypadConfig",
+            ["style"] = config.Style,
+            ["routes"] = JsonSerializer.SerializeToNode(config.Routes, JsonOptions)
+        };
+        if (config.Lighting is int lighting)
+            cmd["lighting"] = lighting;
+        if (config.TriggerHighMask is int triggerHighMask)
+            cmd["triggerHighMask"] = triggerHighMask;
+        if (config.HaltechProfile is int haltechProfile)
+            cmd["haltechProfile"] = haltechProfile;
+        if (config.BlinkNodeId is int blinkNodeId)
+            cmd["blinkNodeId"] = blinkNodeId;
+        if (config.BlinkBrightness is int blinkBrightness)
+            cmd["blinkBrightness"] = blinkBrightness;
+        if (config.BlinkStartupBrightness is int blinkStartupBrightness)
+            cmd["blinkStartupBrightness"] = blinkStartupBrightness;
+        var response = await SendCommandAsync(cmd.ToJsonString(JsonOptions), 2000, cancellationToken);
+
+        if (response?["status"]?.GetValue<string>() != "ok")
+            throw new InvalidOperationException(response?["msg"]?.GetValue<string>() ?? "Device did not acknowledge the settings.");
     }
 
     /// <summary>
@@ -574,6 +614,7 @@ public sealed class DeviceCommunicationService : IDisposable
                 Freq = item?["freq"]?.GetValue<int>() ?? 0,
                 Safe = item?["safe"]?.GetValue<bool>() ?? false,
                 ActiveHigh = item?["activeHigh"]?.GetValue<bool>() ?? true,
+                KeypadSinking = item?["keypadSinking"]?.GetValue<bool>(),
                 CanDuty = GetStringOrNull(item?["canDuty"]) ?? "0.0",
                 CanFreq = item?["canFreq"]?.GetValue<int>() ?? 0,
                 CanSafe = item?["canSafe"]?.GetValue<bool>() ?? false,
@@ -590,6 +631,10 @@ public sealed class DeviceCommunicationService : IDisposable
             TxCount = canNode?["txCount"]?.GetValue<int>() ?? 0,
             TxFail = canNode?["txFail"]?.GetValue<int>() ?? 0,
             Mode = canNode?["mode"]?.GetValue<int>() ?? 0,
+            Speed = canNode?["speed"]?.GetValue<int>(),
+            BlinkNodeId = canNode?["blinkNodeId"]?.GetValue<int>(),
+            BlinkBrightness = canNode?["blinkBrightness"]?.GetValue<int>(),
+            BlinkStartupBrightness = canNode?["blinkStartupBrightness"]?.GetValue<int>(),
             LastRxMs = canNode?["lastRxMs"]?.GetValue<long>() ?? 0,
             RxTimeout = canNode?["rxTimeout"]?.GetValue<int>() ?? 0,
             DutyOverrideMask = canNode?["dutyOverrideMask"]?.GetValue<byte>() ?? 0,

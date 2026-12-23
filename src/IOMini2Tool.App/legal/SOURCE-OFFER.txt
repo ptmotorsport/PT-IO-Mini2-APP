@@ -1,23 +1,18 @@
-Written Offer for Source Code
-=============================
+Third-Party Source Code — PT-IO-Mini Management App
+==================================================
 
-This product distribution includes third-party software licensed under GPL/LGPL terms,
-including dfu-util and libusb binaries.
+The portable release ZIP includes the official Win64 build of dfu-util 0.10
+and its bundled libusb (revision 9d23ed2, before 1.0.24). The corresponding
+source archives are included under legal/sources and are available at:
 
-Upon request, we will provide the corresponding source code for those third-party
-components covered by GPL/LGPL obligations for this shipped version.
+- https://dfu-util.sourceforge.net/releases/dfu-util-0.10.tar.gz
+- https://github.com/libusb/libusb/archive/9d23ed2.tar.gz
+
+Any third party may request corresponding source for the distributed binaries
+for at least three years after distribution. Electronic delivery is free; the
+charge for physical media will not exceed the cost of providing it.
 
 How to request source code:
 - Email: support@ptmotorsport.com.au
-- Subject: Source Code Request - TSD Firmware Uploader
+- Subject: Source Code Request - PT-IO-Mini Management App
 - Include: Product version, date received, and your contact details
-
-Fulfillment:
-- We will provide source code access instructions or a source archive link.
-- If physical media is requested, reasonable media/shipping costs may apply.
-
-Before customer release:
-- Replace support@ptmotorsport.com.au with your real support/compliance address.
-- Keep this file with customer distributions.
-
-This file is a practical template and not legal advice.

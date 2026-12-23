@@ -13,6 +13,7 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
 {
     private readonly DeviceCommunicationService _communication;
     private bool _isSubscribed;
+    private bool _receivesCanSpeed;
 
     [ObservableProperty]
     private ObservableCollection<string> _analogInputs = new();
@@ -187,24 +188,22 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         for (int i = 0; i < DigitalOutputs.Count && i < data.Outputs.Length; i++)
         {
             var output = data.Outputs[i];
-            double duty = double.TryParse(output.Duty, out var d) ? d : 0;
-            // "duty" is the commanded value before polarity is applied (matches firmware's
-            // outputDuty[]); the physical pin only actually drives current according to
-            // activeHigh - e.g. duty=0% with ActiveHigh unchecked (active-low) still drives
-            // the pin, so ACTIVE/INACTIVE must factor polarity in, not just duty > 0.
-            double physicalDuty = output.ActiveHigh ? duty : 100 - duty;
-            string state = physicalDuty > 0 ? "ACTIVE" : "INACTIVE";
+            string state = output.IsSinking ? "ACTIVE" : "INACTIVE";
 
             // When the app overrides a parameter, show the applied value plus the raw CAN
             // value in brackets (if CAN is actually driving different data) so the user can
-            // see what the ECU is sending without it taking effect.
-            bool dutyOverridden = (data.Can.DutyOverrideMask & (1 << i)) != 0;
-            string dutyText = dutyOverridden && output.CanDuty != output.Duty
+            // see what the ECU is sending without it taking effect. Gate on RxCount > 0 too -
+            // canDuty/canFreq are just zero-initialized globals until the first CAN frame
+            // ever arrives, so showing them before that point is a meaningless placeholder,
+            // not real ECU data.
+            bool canDataAvailable = data.Can.RxCount > 0;
+            bool dutyOverridden = output.KeypadSinking is null && (data.Can.DutyOverrideMask & (1 << i)) != 0;
+            string dutyText = dutyOverridden && canDataAvailable && output.CanDuty != output.Duty
                 ? $"{output.Duty}% (CAN: {output.CanDuty}%)"
                 : $"{output.Duty}%";
 
             bool freqOverridden = (data.Can.FreqOverrideMask & (1 << i)) != 0;
-            string freqText = freqOverridden && output.CanFreq != output.Freq
+            string freqText = freqOverridden && canDataAvailable && output.CanFreq != output.Freq
                 ? $"{output.Freq} Hz (CAN: {output.CanFreq} Hz)"
                 : $"{output.Freq} Hz";
 
@@ -216,10 +215,12 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
     {
         var can = data.Can;
         
-        // Only update values that aren't already set from config or set them better from telemetry
-        // CanSpeed, TxBaseId, RxBaseId, TxRate come from LoadConfigDataAsync
-        // Only update if not already loaded from config (would be numeric, not "N/A")
-        if (CanSpeed == "N/A")
+        if (can.Speed is 125 or 250 or 500 or 1000)
+        {
+            _receivesCanSpeed = true;
+            CanSpeed = $"{can.Speed} kbps";
+        }
+        else if (CanSpeed == "N/A")
         {
             CanSpeed = can.Init ? "Active" : "Inactive";
         }
@@ -239,10 +240,11 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         try
         {
             var config = await _communication.GetConfigAsync();
-            CanSpeed = $"{config.CanSpeed} kbps";
-            CanTxBaseId = $"0x{config.TxBaseId:X3}";
-            CanRxBaseId = $"0x{config.RxBaseId:X3}";
-            CanTxRate = $"{config.TxRate} Hz";
+            if (!_receivesCanSpeed) CanSpeed = $"{config.CanSpeed} kbps";
+            bool keypadMode = config.CanMode is 9 or 10 or 11 or 12;
+            CanTxBaseId = keypadMode ? "Not used (keypad)" : $"0x{config.TxBaseId:X3}";
+            CanRxBaseId = keypadMode ? "Not used (keypad)" : $"0x{config.RxBaseId:X3}";
+            CanTxRate = keypadMode ? "Fixed by keypad mode" : $"{config.TxRate} Hz";
         }
         catch
         {
@@ -257,14 +259,24 @@ public partial class DashboardViewModel : ViewModelBase, IDisposable
         if (_isSubscribed)
         {
             _isSubscribed = false;
-            try
-            {
-                _ = _communication.UnsubscribeAsync();
-            }
-            catch
-            {
-                // Best effort
-            }
+            _ = UnsubscribeSafeAsync();
+        }
+    }
+
+    private async Task UnsubscribeSafeAsync()
+    {
+        // Fire-and-forget from Dispose(), which can't be async itself - a plain
+        // try/catch around the un-awaited call wouldn't observe this exception
+        // (it completes asynchronously inside the task, not at the call site),
+        // which is what caused the "Background task error: Not connected"
+        // popup whenever the device was already disconnected.
+        try
+        {
+            await _communication.UnsubscribeAsync();
+        }
+        catch
+        {
+            // Best effort - device may already be disconnected.
         }
     }
 }

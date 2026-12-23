@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace IOMini2Tool.Models;
 
 /// <summary>
@@ -49,6 +51,14 @@ public sealed class OutputState
     
     public bool ActiveHigh { get; init; }
 
+    // Present only when a local keypad route owns the ground switch.
+    public bool? KeypadSinking { get; init; }
+
+    // Firmware inverts the reported pre-polarity duty only when ActiveHigh is set.
+    public bool IsSinking => KeypadSinking ??
+        (double.TryParse(Duty, NumberStyles.Float, CultureInfo.InvariantCulture, out var duty) &&
+         (ActiveHigh ? duty < 100 : duty > 0));
+
     /// <summary>
     /// Last CAN-decoded duty/freq/safe/activeHigh (before any app-override revert). Only
     /// meaningfully differs from the applied value above when the matching override is set.
@@ -78,6 +88,11 @@ public sealed class CanStatus
     public int TxFail { get; init; }
     
     public int Mode { get; init; }
+
+    public int? Speed { get; init; }
+    public int? BlinkNodeId { get; init; }
+    public int? BlinkBrightness { get; init; }
+    public int? BlinkStartupBrightness { get; init; }
     
     public long LastRxMs { get; init; }
     

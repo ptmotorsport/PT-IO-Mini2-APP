@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using IOMini2Tool.ViewModels;
 
 namespace IOMini2Tool.Views;
@@ -11,12 +12,17 @@ public partial class ConfigPage : Page
         InitializeComponent();
     }
 
-    private void OutputFrequency_LostFocus(object sender, RoutedEventArgs e)
+    private async void OutputFrequency_LostFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: OutputConfigItem item } && DataContext is ConfigViewModel vm)
-        {
-            vm.OutputFrequencyChangedCommand.Execute(item);
-        }
+        if (sender is not TextBox { Tag: OutputConfigItem item } editor || DataContext is not ConfigViewModel { IsConnected: true } vm)
+            return;
+
+        if (int.TryParse(editor.Text, out int frequency))
+            await vm.SetOutputFrequencyAsync(item, frequency);
+        else
+            MessageBox.Show("Enter 1 to 20,000 whole Hz. Use duty for on/off.", "Invalid PWM frequency", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+        editor.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
     }
 
     private void OutputDuty_LostFocus(object sender, RoutedEventArgs e)
@@ -27,7 +33,7 @@ public partial class ConfigPage : Page
         }
     }
 
-    private void OutputActiveLevel_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OutputActiveLevel_SourceUpdated(object sender, DataTransferEventArgs e)
     {
         if (sender is FrameworkElement { Tag: OutputConfigItem item } && DataContext is ConfigViewModel vm)
         {
@@ -37,6 +43,12 @@ public partial class ConfigPage : Page
 
     private void HelpButton_Click(object sender, RoutedEventArgs e)
     {
-        new HelpWindow().Show();
+        var topicId = DataContext switch
+        {
+            ConfigViewModel { ShowKeypadSettings: true } => "config.keypad",
+            ConfigViewModel { SelectedCanModeIndex: 4 or 5 } => "config.io16",
+            _ => "config.can"
+        };
+        new HelpWindow(topicId).Show();
     }
 }

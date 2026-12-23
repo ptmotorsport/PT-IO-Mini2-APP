@@ -1,6 +1,8 @@
 # PT-IO-Mini Management App
 
-Portable Windows WPF app for managing PT-IO-Mini2 Configurations and flashing RA4M1 firmware via `dfu-util`.
+Portable Windows app for configuring PT-IO-Mini2 and PT-IO-DTM2 expanders and flashing their firmware.
+
+Download the [portable Windows ZIP](https://github.com/JimboJams123/PT-IO-Mini2-APP/releases/latest), extract the whole folder, and run **IO-Mini2-Tool.exe**. The standalone EXE can configure and monitor a device; flashing also needs the ZIP's tools folder. Get the binary for your board from the [firmware releases](https://github.com/JimboJams123/PT-IO-Mini2/releases). See the [CAN mode guide](docs/can-modes.md) for setup.
 
 ## MVP Features
 

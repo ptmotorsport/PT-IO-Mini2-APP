@@ -16,6 +16,7 @@ public sealed class DeviceConfig
     public int RxTimeout { get; init; }
     
     public int CanMode { get; init; }
+    public KeypadConfig? Keypad { get; init; }
     
     public byte SafeMask { get; init; }
     
@@ -41,4 +42,21 @@ public sealed class DeviceConfig
     public int DiDebounceMs { get; init; }
     
     public int[] OutFreq { get; init; } = new int[8];
+    public byte OutFreqFallbackMask { get; init; }
+
+    /// <summary>
+    /// Last app-commanded duty per channel, 0-100%. 0 on older firmware that predates
+    /// this field (duty was not persisted/reported in the config response before then).
+    /// </summary>
+    public double[] OutDuty { get; init; } = new double[8];
+}
+
+public sealed record KeypadConfig(int Style, int[] Routes)
+{
+    public int? Lighting { get; init; }
+    public int? TriggerHighMask { get; init; }
+    public int? HaltechProfile { get; init; }
+    public int? BlinkNodeId { get; init; }
+    public int? BlinkBrightness { get; init; }
+    public int? BlinkStartupBrightness { get; init; }
 }
