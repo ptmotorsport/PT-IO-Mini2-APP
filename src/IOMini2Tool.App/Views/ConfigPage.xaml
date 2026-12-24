@@ -118,7 +118,7 @@
                         <!-- Headers -->
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Out" FontWeight="SemiBold" Margin="2,4"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="Safe" FontWeight="SemiBold" Margin="2,4" ToolTip="Safe-state OUTPUT LEVEL: when checked, this output is driven ON while the device is in Safe State (CAN timed out); when unchecked, it is driven OFF. This only takes effect while Safe State is active (see the readout above) and only for channels that are not Duty-locked."/>
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Active" FontWeight="SemiBold" Margin="2,4" HorizontalAlignment="Center" ToolTip="Output polarity: High or Low. The device only switches low-side; driving High requires an external pull-up resistor to the switched voltage - see F1 help for details."/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Active" FontWeight="SemiBold" Margin="2,4" HorizontalAlignment="Center" ToolTip="Output polarity: High or Low. Both settings use low-side switching; neither can source load current. See F1 help for details."/>
                         <TextBlock Grid.Row="0" Grid.Column="3" Text="D.Lck" FontWeight="SemiBold" Margin="2,4" ToolTip="Duty Lock: when checked, the % value below is locked to the app - CAN cannot change this channel's duty."/>
                         <TextBlock Grid.Row="0" Grid.Column="4" Text="F.Lck" FontWeight="SemiBold" Margin="2,4" ToolTip="Frequency Lock: when checked, the Hz value below is locked to the app - CAN cannot change this channel's frequency."/>
                         <TextBlock Grid.Row="0" Grid.Column="5" Text="S.Lck" FontWeight="SemiBold" Margin="2,4" ToolTip="Safe Lock: when checked, the Safe checkbox is locked to the app - CAN cannot change this channel's safe-state level."/>
@@ -150,9 +150,10 @@
                                                   Command="{Binding DataContext.OutputSafeChangedCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                   CommandParameter="{Binding}"/>
                                         <ComboBox Grid.Column="2" Width="62" Style="{StaticResource CompactComboBoxStyle}" HorizontalAlignment="Center"
-                                                  SelectedItem="{Binding ActiveHigh, Converter={StaticResource BoolToActiveLevelConverter}}"
-                                                  Tag="{Binding}" SelectionChanged="OutputActiveLevel_SelectionChanged"
-                                                  ToolTip="Output polarity: High drives the pin high when active, Low drives it low (the device only switches low-side; High requires an external pull-up to the switched voltage).">
+                                                  IsEnabled="{Binding DataContext.CanEditCanMode, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                  SelectedItem="{Binding ActiveHigh, Mode=TwoWay, NotifyOnSourceUpdated=True, Converter={StaticResource BoolToActiveLevelConverter}}"
+                                                  Tag="{Binding}" SourceUpdated="OutputActiveLevel_SourceUpdated"
+                                                  ToolTip="Active polarity: Low pulls the output to ground when active; High releases it. Neither setting supplies load current.">
                                             <sys:String>High</sys:String>
                                             <sys:String>Low</sys:String>
                                         </ComboBox>
@@ -168,9 +169,10 @@
                                         <CheckBox Grid.Column="6" IsChecked="{Binding ActiveOverride}" HorizontalAlignment="Center"
                                                   Command="{Binding DataContext.OutputActiveOverrideChangedCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                   CommandParameter="{Binding}"/>
-                                        <TextBox Grid.Column="7" Text="{Binding Frequency, UpdateSourceTrigger=LostFocus}" Margin="2"
+                                        <TextBox Grid.Column="7" Text="{Binding Frequency, Mode=OneWay}" Margin="2"
                                                  IsEnabled="{Binding DataContext.IsConnected, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                 Tag="{Binding}" LostFocus="OutputFrequency_LostFocus"/>
+                                                 Tag="{Binding}" LostFocus="OutputFrequency_LostFocus"
+                                                 ToolTip="PWM: 1–20,000 whole Hz. For on/off, use duty. Mini2 shares one frequency per output pair."/>
                                         <TextBox Grid.Column="8" Text="{Binding Duty, UpdateSourceTrigger=LostFocus}" Margin="2"
                                                  IsEnabled="{Binding DataContext.IsConnected, RelativeSource={RelativeSource AncestorType=Page}}"
                                                  Tag="{Binding}" LostFocus="OutputDuty_LostFocus"/>
@@ -202,7 +204,7 @@
                 </Grid.RowDefinitions>
                 
                 <!-- CAN Speed -->
-                <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                <StackPanel Grid.Row="0" Margin="0,0,0,12" IsEnabled="{Binding CanEditCanMode}">
                     <TextBlock Text="CAN Speed" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Content="1000" GroupName="CanSpeed" IsChecked="{Binding CanSpeed1000}" Margin="0,0,12,0"
@@ -217,7 +219,8 @@
                 </StackPanel>
                 
                 <!-- CAN IDs and Rate -->
-                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <Grid Grid.Row="1" Margin="0,0,0,12"
+                        Visibility="{Binding ShowGenericCanFields, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -246,6 +249,9 @@
                         <TextBlock Text="Hz" VerticalAlignment="Center" Margin="4,0"/>
                     </StackPanel>
                 </Grid>
+                <TextBlock Grid.Row="1" Text="Keypad modes use the CAN IDs shown in Keypad settings."
+                           Visibility="{Binding ShowKeypadSettings, Converter={StaticResource BooleanToVisibilityConverter}}"
+                           TextWrapping="Wrap" Margin="0,0,0,12"/>
                 
                 <!-- RX Timeout -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
@@ -258,19 +264,153 @@
                 <StackPanel Grid.Row="3">
                     <TextBlock Text="CAN MODE" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <ComboBox ItemsSource="{Binding CanModes}" 
-                              SelectedIndex="{Binding SelectedCanModeIndex}"
+                              SelectedValue="{Binding SelectedCanModeIndex}"
                               DisplayMemberPath="Name"
                               SelectedValuePath="Index"
+                              IsEnabled="{Binding CanEditCanMode}"
+                              AutomationProperties.Name="CAN mode"
                               Margin="0,4"/>
                 </StackPanel>
             </Grid>
         </GroupBox>
         
-        <!-- Bottom-Right: Buttons -->
-        <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,8,0,0" VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Vertical">
-            <Button Content="Console" Width="150" Margin="0,0,0,12" IsEnabled="False"/>
-            <Button Content="Help" Width="150" Margin="0,0,0,12" Click="HelpButton_Click"/>
-            <Button Content="Default" Width="150" Command="{Binding ResetDefaultsCommand}" views:HelpTopics.Topic="config.reset"/>
-        </StackPanel>
+        <!-- Bottom-Right: Keypad and buttons -->
+        <Grid Grid.Row="1" Grid.Column="1" Margin="8,8,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <GroupBox Header="Keypad settings" views:HelpTopics.Topic="config.keypad"
+                      Visibility="{Binding ShowKeypadSettings, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Assigned outputs switch to ground when their local route is active. After changing the route, the input must reach its inactive level before it can trigger."
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding KeypadPinNote}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+
+                        <StackPanel IsEnabled="{Binding CanEditCanMode}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                        Visibility="{Binding ShowHaltechProfile, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="Haltech profile" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox SelectedIndex="{Binding HaltechProfile}" AutomationProperties.Name="Haltech keypad profile"
+                                          ToolTip="Match the keypad size and slot in Haltech NSP, then select Apply keypad settings.">
+                                    <sys:String>3×5 A (0x18C)</sys:String>
+                                    <sys:String>3×5 B (0x18D)</sys:String>
+                                    <sys:String>2×4 A (0x18A)</sys:String>
+                                    <sys:String>2×4 B (0x18B)</sys:String>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,0,8"
+                                        Visibility="{Binding ShowBlinkStyle, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Blink style" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox SelectedIndex="{Binding KeypadStyle}" AutomationProperties.Name="Blink style"
+                                              ToolTip="Use CANopen for the PCLink CAN Keypad channel.">
+                                        <sys:String>CANopen</sys:String>
+                                        <sys:String>Motorsport (CANLite)</sys:String>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0"
+                                            Visibility="{Binding HasBlinkNodeId, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="Blink node ID (decimal)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox Text="{Binding BlinkNodeIdText, UpdateSourceTrigger=PropertyChanged}" Width="55"
+                                             AutomationProperties.Name="Blink node ID in decimal"
+                                             ToolTip="CANopen: 1–127. CANLite: 0–31. Choose an unused node ID, then select Apply keypad settings."/>
+                                </StackPanel>
+                                <StackPanel Margin="0,4,0,0"
+                                            Visibility="{Binding HasBlinkBrightness, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <WrapPanel>
+                                        <TextBlock Text="Indicator brightness" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <TextBox Text="{Binding BlinkBrightnessText, UpdateSourceTrigger=PropertyChanged}" Width="45"
+                                                 AutomationProperties.Name="Blink live indicator brightness"
+                                                 ToolTip="0–63, dimmest to brightest. Applies to ECU-controlled pixels until reset or a later brightness command."/>
+                                        <TextBlock Text="Startup" VerticalAlignment="Center" Margin="12,0,8,0"/>
+                                        <TextBox Text="{Binding BlinkStartupBrightnessText, UpdateSourceTrigger=PropertyChanged}" Width="45"
+                                                 AutomationProperties.Name="Blink startup indicator brightness"
+                                                 ToolTip="0–63, dimmest to brightest. Saves the level to use after restart or Blink reset."/>
+                                    </WrapPanel>
+                                </StackPanel>
+                                <TextBlock Text="{Binding BlinkDeviceValues}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding BlinkCanIds}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,0,8"
+                                        Visibility="{Binding HasKeypadLighting, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="Keypad LEDs" Margin="0,0,0,4"/>
+                                <ComboBox SelectedIndex="{Binding KeypadLighting}" AutomationProperties.Name="Keypad LEDs">
+                                    <sys:String>Off (status LED only)</sys:String>
+                                    <sys:String>Follow buttons</sys:String>
+                                    <sys:String>Follow buttons + ECU override</sys:String>
+                                </ComboBox>
+                                <TextBlock Text="Connect the keypad strip's DIN to the NEO data pad on the back of the Mini2. Key 1 is the first external pixel; the onboard LED stays a status light. Press F1 for wiring and ECU lighting."
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock Text="Input Low/High chooses the level that triggers each route. Apply keypad settings saves the trigger."
+                                       Visibility="{Binding HasKeypadTrigger, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                       TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding KeypadRoutes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="55"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                            <ComboBox Grid.Column="1" Margin="0,0,8,0"
+                                                      ItemsSource="{Binding DataContext.KeypadKeys, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                      SelectedIndex="{Binding KeyNumber}"
+                                                      AutomationProperties.Name="{Binding Label, StringFormat='{}{0} button'}"/>
+                                            <ComboBox Grid.Column="2" SelectedIndex="{Binding BehaviorIndex}" IsEnabled="{Binding HasKey}"
+                                                      AutomationProperties.Name="{Binding Label, StringFormat='{}{0} behavior'}">
+                                                <sys:String>Momentary</sys:String>
+                                                <sys:String>Latching</sys:String>
+                                            </ComboBox>
+                                              <ComboBox Grid.Column="3" Margin="8,0,0,0" IsEnabled="{Binding HasKey}"
+                                                    Visibility="{Binding DataContext.HasKeypadTrigger, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                    SelectedIndex="{Binding TriggerIndex, Mode=TwoWay}"
+                                                    AutomationProperties.Name="{Binding Label, StringFormat='{}{0} input trigger level'}"
+                                                    ToolTip="This sets the input level, not the output polarity. An active route always pulls its DPO to ground.">
+                                                <sys:String>Input Low</sys:String>
+                                                <sys:String>Input High</sys:String>
+                                            </ComboBox>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Command="{Binding ApplyKeypadCommand}" AutomationProperties.Name="Apply keypad settings"
+                                    HorizontalAlignment="Left" Margin="0,8,0,0">
+                                <AccessText Text="_Apply keypad settings"/>
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="{Binding KeypadStatus}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </GroupBox>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ShowKeypadSettings}" Value="True">
+                                <Setter Property="Grid.Row" Value="1"/>
+                                <Setter Property="Orientation" Value="Horizontal"/>
+                                <Setter Property="Margin" Value="0,4,0,0"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Button Content="Console" MinWidth="100" Margin="4" IsEnabled="False"/>
+                <Button Content="Help" MinWidth="100" Margin="4" Click="HelpButton_Click"/>
+                <Button Content="Default" MinWidth="100" Margin="4" Command="{Binding ResetDefaultsCommand}"
+                        IsEnabled="{Binding CanEditCanMode}" views:HelpTopics.Topic="config.reset"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Page>

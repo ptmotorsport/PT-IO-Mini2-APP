@@ -1,0 +1,131 @@
+VERSION ""
+
+
+NS_ :
+    NS_DESC_
+    CM_
+    BA_DEF_
+    BA_
+    VAL_
+    CAT_DEF_
+    CAT_
+    FILTER
+    BA_DEF_DEF_
+    EV_DATA_
+    ENVVAR_DATA_
+    SGTYPE_
+    SGTYPE_VAL_
+    BA_DEF_SGTYPE_
+    BA_SGTYPE_
+    SIG_TYPE_REF_
+    VAL_TABLE_
+    SIG_GROUP_
+    SIG_VALTYPE_
+    SIGTYPE_VALTYPE_
+    BO_TX_BU_
+    BA_DEF_REL_
+    BA_REL_
+    BA_DEF_DEF_REL_
+    BU_SG_REL_
+    BU_EV_REL_
+    BU_BO_REL_
+    SG_MUL_VAL_
+
+BS_:
+BU_: PT_Standard ECU
+
+BO_ 1600 PT_Standard_RX_Outputs_0: 8 ECU
+   SG_ Out1_Freq : 0|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out1_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out1_Flags : 24|8@1+ (1,0) [0|255] "" PT_Standard
+   SG_ Out2_Freq : 32|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out2_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out2_Flags : 56|8@1+ (1,0) [0|255] "" PT_Standard
+
+BO_ 1601 PT_Standard_RX_Outputs_1: 8 ECU
+   SG_ Out3_Freq : 0|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out3_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out3_Flags : 24|8@1+ (1,0) [0|255] "" PT_Standard
+   SG_ Out4_Freq : 32|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out4_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out4_Flags : 56|8@1+ (1,0) [0|255] "" PT_Standard
+
+BO_ 1602 PT_Standard_RX_Outputs_2: 8 ECU
+   SG_ Out5_Freq : 0|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out5_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out5_Flags : 24|8@1+ (1,0) [0|255] "" PT_Standard
+   SG_ Out6_Freq : 32|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out6_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out6_Flags : 56|8@1+ (1,0) [0|255] "" PT_Standard
+
+BO_ 1603 PT_Standard_RX_Outputs_3: 8 ECU
+   SG_ Out7_Freq : 0|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out7_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out7_Flags : 24|8@1+ (1,0) [0|255] "" PT_Standard
+   SG_ Out8_Freq : 32|16@1+ (1,0) [0|20000] "Hz" PT_Standard
+   SG_ Out8_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" PT_Standard
+   SG_ Out8_Flags : 56|8@1+ (1,0) [0|255] "" PT_Standard
+
+BO_ 1604 PT_Standard_RX_Pullups: 8 ECU
+   SG_ InputPullupMask : 0|8@1+ (1,0) [0|255] "" PT_Standard
+
+BO_ 1792 PT_Standard_TX_Analog_0: 8 PT_Standard
+   SG_ AV1 : 0|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+   SG_ AV2 : 16|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+   SG_ AV3 : 32|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+   SG_ AV4 : 48|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+
+BO_ 1793 PT_Standard_TX_Analog_1: 8 PT_Standard
+   SG_ AV5 : 0|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+   SG_ AV6 : 16|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+   SG_ AV7 : 32|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+   SG_ AV8 : 48|12@1+ (0.001221001221001221,0) [0|5] "V" ECU
+
+BO_ 1794 PT_Standard_TX_State: 8 PT_Standard
+   SG_ DigitalInputMask : 0|8@1+ (1,0) [0|255] "" ECU
+   SG_ AnalogStateMask : 8|8@1+ (1,0) [0|255] "" ECU
+   SG_ DigitalOutputMask : 16|8@1+ (1,0) [0|255] "" ECU
+   SG_ SafeMask : 24|8@1+ (1,0) [0|255] "" ECU
+   SG_ ActiveMask : 32|8@1+ (1,0) [0|255] "" ECU
+   SG_ FirmwareVersion : 56|8@1+ (1,0) [0|255] "" ECU
+
+BO_ 1795 PT_Standard_TX_DiPair_0: 8 PT_Standard
+   SG_ DI1_Freq : 0|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI1_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+   SG_ DI2_Freq : 32|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI2_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+
+BO_ 1796 PT_Standard_TX_DiPair_1: 8 PT_Standard
+   SG_ DI3_Freq : 0|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI3_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+   SG_ DI4_Freq : 32|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI4_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+
+BO_ 1797 PT_Standard_TX_DiPair_2: 8 PT_Standard
+   SG_ DI5_Freq : 0|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI5_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+   SG_ DI6_Freq : 32|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI6_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+
+BO_ 1798 PT_Standard_TX_DiPair_3: 8 PT_Standard
+   SG_ DI7_Freq : 0|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI7_Duty : 16|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+   SG_ DI8_Freq : 32|16@1+ (1,0) [0|65535] "Hz" ECU
+   SG_ DI8_Duty : 48|8@1+ (0.39215686274509803,0) [0|100] "%" ECU
+
+BO_ 1799 PT_Standard_TX_Status: 8 PT_Standard
+   SG_ CanInitOK : 0|1@1+ (1,0) [0|1] "" ECU
+   SG_ CanSilent : 1|1@1+ (1,0) [0|1] "" ECU
+   SG_ OutputsInSafeState : 2|1@1+ (1,0) [0|1] "" ECU
+   SG_ CanRxCount : 8|16@1+ (1,0) [0|65535] "count" ECU
+   SG_ CanTxCount : 24|16@1+ (1,0) [0|65535] "count" ECU
+   SG_ CanTxFail : 40|16@1+ (1,0) [0|65535] "count" ECU
+   SG_ CanMode : 56|8@1+ (1,0) [0|15] "" ECU
+
+CM_ "PT Default 1 (Mode 0), Mini2. TX/RX refer to the expander. Default TX base 0x700 and RX base 0x640; adjust CAN IDs if either base changes.";
+CM_ BU_ PT_Standard "PT-IO-Mini2 expander. The first output in each pair sets the shared PWM frequency.";
+CM_ BU_ ECU "Output flags: bit 0 = safe ON, bit 1 = active high; other bits are ignored. Updated firmware supports 1-20000 Hz; 0 retains current Hz. Set both Hz fields of a pair to the same value; the first sets the shared timer. Older firmware clamps nonzero requests to 50-10000 Hz.";
+CM_ BO_ 1604 "Bit 0 is DI1. The firmware only uses byte 0 and also accepts a 1-byte frame.";
+
+BA_DEF_ "BusType" STRING ;
+BA_DEF_DEF_ "BusType" "CAN";

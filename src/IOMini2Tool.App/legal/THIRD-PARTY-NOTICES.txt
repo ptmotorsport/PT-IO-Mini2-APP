@@ -1,28 +1,27 @@
-TSD Firmware Uploader - Third-Party Notices
-===========================================
+PT-IO-Mini Management App - Third-Party Notices
+===============================================
 
 This package includes third-party software components.
 
 1) dfu-util
 -----------
-Component: dfu-util command line tool
+Component: dfu-util 0.10 command line tools (official Win64 build, portable ZIP)
 Website: https://dfu-util.sourceforge.net/
 Source code: https://sourceforge.net/p/dfu-util/dfu-util/
-License: GNU General Public License, version 2 (GPL-2.0)
+License: GNU General Public License, version 2 or later (GPL-2.0-or-later)
 
 Copyright holders include dfu-util contributors.
 
 2) libusb
 ---------
-Component: libusb runtime library (for example, libusb-1.0.dll)
+Component: libusb revision 9d23ed2 runtime library (portable ZIP)
 Website: https://libusb.info/
 Source code: https://github.com/libusb/libusb
-License: GNU Lesser General Public License, version 2.1 (LGPL-2.1)
+License: GNU Lesser General Public License, version 2.1 or later (LGPL-2.1-or-later)
 
 Copyright holders include libusb contributors.
 
-Notes
------
-- Keep this file and SOURCE-OFFER.txt with customer distributions.
-- If you update bundled dfu-util/libusb binaries, re-check license obligations for that exact version.
-- This notice is operational guidance and not legal advice.
+The portable ZIP includes the licences and upstream source archives for these
+tools, plus licence notices for the bundled .NET runtime and managed packages.
+Keep the legal folder with the distribution. See SOURCE-OFFER.txt for
+corresponding source.

@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>IO-Mini2-Tool</AssemblyName>
     <RootNamespace>IOMini2Tool</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -25,8 +25,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="tools\dfu-util\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- ExcludeFromSingleFile is required so these .exe/.dll files are copied as
+         loose companion files next to the bundled single-file exe. Without it,
+         PublishSingleFile silently drops non-assembly .exe/.dll content items
+         instead of copying or bundling them (plain-text files are unaffected). -->
+    <None Include="tools\dfu-util\**\*" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <None Include="legal\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\customer-troubleshooting.md" CopyToOutputDirectory="PreserveNewest" Link="docs\customer-troubleshooting.md" />
+    <None Include="..\..\docs\can-modes.md" CopyToOutputDirectory="PreserveNewest" Link="docs\can-modes.md" />
+    <None Include="..\..\docs\can\*.dbc" CopyToOutputDirectory="PreserveNewest" Link="docs\can\%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
