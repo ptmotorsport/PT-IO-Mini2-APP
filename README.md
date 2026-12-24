@@ -4,7 +4,7 @@ Portable Windows app for configuring PT-IO-Mini2 and PT-IO-DTM2 expanders and fl
 
 Download the portable Windows ZIP from the [PT Motorsport app releases](https://github.com/ptmotorsport/PT-IO-Mini2-APP/releases), extract the whole folder, and run **IO-Mini2-Tool.exe**. The standalone EXE can configure and monitor a device; flashing also needs the ZIP's tools folder. Get the binary for your board from the [PT Motorsport firmware releases](https://github.com/ptmotorsport/PT-IO-Mini2/releases).
 
-See the [CAN mode guide](docs/can-modes.md) for setup, compatible versions, and fork downloads if those versions aren't published on PT Motorsport yet.
+See the [CAN mode guide](docs/can-modes.md) for setup and compatible versions.
 
 ## MVP Features
 

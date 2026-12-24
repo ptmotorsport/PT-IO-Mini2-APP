@@ -1,14 +1,6 @@
 # PT Motorsport Mini2 and DTM2: CAN mode guide
 
-This guide covers the versions below. If a version isn't published on PT Motorsport yet, use the corresponding fork release.
-
-| Version | PT Motorsport release | Fork release |
-| --- | --- | --- |
-| Windows app v0.1.1 | [PT Motorsport](https://github.com/ptmotorsport/PT-IO-Mini2-APP/releases/tag/v0.1.1) | [Fork](https://github.com/JimboJams123/PT-IO-Mini2-APP/releases/tag/v0.1.1) |
-| Mini2 firmware 0.1.3 | [PT Motorsport](https://github.com/ptmotorsport/PT-IO-Mini2/releases/tag/0.1.3) | [Fork](https://github.com/JimboJams123/PT-IO-Mini2/releases/tag/0.1.3) |
-| DTM2 firmware 0.1.1 | [PT Motorsport](https://github.com/ptmotorsport/PT-IO-Mini2/releases/tag/v0.1.1-dtm2) | [Fork](https://github.com/JimboJams123/PT-IO-Mini2/releases/tag/v0.1.1-dtm2) |
-
-Mini2 0.1.2 and DTM2 0.1.0 do not have keypad modes or the updated PWM range. Always flash firmware made for your board.
+This guide covers [Mini2 firmware 0.1.3](https://github.com/ptmotorsport/PT-IO-Mini2/releases/tag/0.1.3) and [DTM2 firmware 0.1.1](https://github.com/ptmotorsport/PT-IO-Mini2/releases/tag/v0.1.1-dtm2), configured with the [Windows app v0.1.1](https://github.com/ptmotorsport/PT-IO-Mini2-APP/releases/tag/v0.1.1). Mini2 0.1.2 and DTM2 0.1.0 do not have keypad modes or the updated PWM range. Always flash firmware made for your board.
 
 ## Choosing a mode
 
